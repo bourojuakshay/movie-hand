@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>GestureFlix — Smart Gesture Media Control</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --red: #e50914;
+      --red2: #b20710;
+      --bg: #141414;
+      --card-bg: #1f1f1f;
+      --text: #fff;
+      --muted: #a3a3a3;
+      --green: #46d369;
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4%;
+      height: 68px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
+      transition: background .3s;
+    }
+
+    nav.solid {
+      background: rgba(20, 20, 20, .98)
+    }
+
+    .nav-logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--red), #ff6b6b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: .85rem;
+      color: var(--muted)
+    }
+
+    .nav-links span {
+      cursor: pointer;
+      transition: color .2s
+    }
+
+    .nav-links span:hover,
+    .nav-links span.active {
+      color: #fff
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px
+    }
+
+    .nav-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--red), #ff6b6b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      height: 90vh;
+      min-height: 500px;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 4% 8%;
+      background: linear-gradient(to right,
+          rgba(0, 0, 0, .85) 0%, rgba(0, 0, 0, .3) 50%, transparent 100%),
+        linear-gradient(to top, rgba(20, 20, 20, 1) 0%, transparent 30%),
+        linear-gradient(135deg, #1a0a0a 0%, #0d1117 40%, #0a0a2e 100%);
+      overflow: hidden;
+    }
+
+    .hero-bg-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 40%, rgba(229, 9, 20, .12), transparent),
+        radial-gradient(ellipse 40% 60% at 80% 60%, rgba(70, 0, 200, .1), transparent);
+    }
+
+    /* Floating particles */
+    .particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: drift linear infinite;
+      opacity: .4;
+    }
+
+    @keyframes drift {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: .4
+      }
+
+      50% {
+        opacity: .1
+      }
+
+      100% {
+        transform: translateY(-80vh) translateX(30px);
+        opacity: 0
+      }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 45%
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(229, 9, 20, .15);
+      border: 1px solid rgba(229, 9, 20, .4);
+      color: var(--red);
+      font-size: .75rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.05;
+      text-shadow: 2px 4px 16px rgba(0, 0, 0, .6);
+      margin-bottom: 14px;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .85rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .hero-meta .match {
+      color: var(--green);
+      font-weight: 600
+    }
+
+    .hero-meta .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--muted)
+    }
+
+    .hero-desc {
+      font-size: .95rem;
+      color: #ccc;
+      line-height: 1.6;
+      margin-bottom: 28px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .btn-play {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #fff;
+      color: #000;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 13px 28px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+
+    .btn-play:hover {
+      background: #ffffffcc;
+      transform: scale(1.03)
+    }
+
+    .btn-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(109, 109, 110, 0.7);
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 13px 24px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background .2s, transform .15s;
+    }
+
+    .btn-info:hover {
+      background: rgba(109, 109, 110, .9);
+      transform: scale(1.03)
+    }
+
+    /* ── ROWS ── */
+    .rows-section {
+      position: relative;
+      z-index: 2;
+      margin-top: -80px;
+      padding: 0 4%;
+    }
+
+    .row {
+      margin-bottom: 40px
+    }
+
+    .row-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #e5e5e5;
+      transition: color .2s;
+    }
+
+    .row-title:hover {
+      color: #fff
+    }
+
+    .row-title .explore {
+      font-size: .8rem;
+      color: var(--green);
+      opacity: 0;
+      transition: opacity .2s;
+      margin-left: 4px;
+    }
+
+    .row-title:hover .explore {
+      opacity: 1
+    }
+
+    .cards-track-wrap {
+      position: relative;
+      overflow: hidden
+    }
+
+    .cards-track {
+      display: flex;
+      gap: 6px;
+      transition: transform .45s cubic-bezier(.25, .1, .25, 1);
+      will-change: transform;
+    }
+
+    .arrow-btn {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      z-index: 10;
+      background: rgba(20, 20, 20, .75);
+      border: none;
+      color: #fff;
+      font-size: 1.4rem;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    .cards-track-wrap:hover .arrow-btn {
+      opacity: 1
+    }
+
+    .arrow-btn.left {
+      left: 0;
+      border-radius: 0 4px 4px 0
+    }
+
+    .arrow-btn.right {
+      right: 0;
+      border-radius: 4px 0 0 4px
+    }
+
+    /* ── CARD ── */
+    .card {
+      flex-shrink: 0;
+      width: clamp(140px, 16vw, 220px);
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: transform .3s, z-index 0s .3s;
+    }
+
+    .card:hover {
+      transform: scale(1.28) translateY(-8px);
+      z-index: 20;
+      transition: transform .3s, z-index 0s;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .8);
+    }
+
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, .7) 0%, transparent 60%);
+    }
+
+    .card-thumb .play-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      opacity: 0;
+      transition: opacity .25s;
+      z-index: 2;
+    }
+
+    .card:hover .play-icon {
+      opacity: 1
+    }
+
+    .card-info {
+      background: #1f1f1f;
+      padding: 8px 10px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity .3s, transform .3s;
+    }
+
+    .card:hover .card-info {
+      opacity: 1;
+      transform: translateY(0)
+    }
+
+    .card-title-text {
+      font-size: .78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px
+    }
+
+    .card-match {
+      color: var(--green);
+      font-size: .72rem;
+      font-weight: 600
+    }
+
+    .card-year {
+      font-size: .7rem;
+      color: var(--muted)
+    }
+
+    .card-rating {
+      font-size: .6rem;
+      padding: 1px 5px;
+      border: 1px solid var(--muted);
+      border-radius: 2px;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px
+    }
+
+    .ca-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .85rem;
+      cursor: pointer;
+      border: none;
+      transition: transform .15s;
+    }
+
+    .ca-btn:hover {
+      transform: scale(1.15)
+    }
+
+    .ca-play {
+      background: #fff;
+      color: #000
+    }
+
+    .ca-add {
+      background: rgba(255, 255, 255, .2);
+      color: #fff;
+      border: 2px solid #888
+    }
+
+    .ca-like {
+      background: rgba(255, 255, 255, .2);
+      color: #fff;
+      border: 2px solid #888
+    }
+
+    /* ── VIDEO MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(0, 0, 0, .88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all
+    }
+
+    .modal-box {
+      background: #181818;
+      border-radius: 8px;
+      width: min(860px, 95vw);
+      overflow: hidden;
+      position: relative;
+      transform: scale(.92);
+      transition: transform .3s;
+    }
+
+    .modal-overlay.open .modal-box {
+      transform: scale(1)
+    }
+
+    .modal-video-area {
+      width: 100%;
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-video-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute
+    }
+
+    .modal-play-states {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    .modal-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px 20px;
+      background: linear-gradient(to top, rgba(0, 0, 0, .8), transparent);
+      z-index: 3;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, .3);
+      border-radius: 2px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--red);
+      border-radius: 2px;
+      width: 30%;
+      transition: width .5s linear;
+    }
+
+    .modal-ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px;
+      transition: transform .15s;
+    }
+
+    .ctrl-btn:hover {
+      transform: scale(1.2)
+    }
+
+    .vol-slider {
+      -webkit-appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, .4);
+      width: 80px;
+      cursor: pointer;
+    }
+
+    .vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .time-display {
+      font-size: .8rem;
+      color: #aaa;
+      margin-left: 4px
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      background: rgba(0, 0, 0, .7);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, .2)
+    }
+
+    .modal-detail {
+      padding: 20px 24px
+    }
+
+    .modal-detail-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px
+    }
+
+    .modal-detail-meta {
+      display: flex;
+      gap: 12px;
+      font-size: .82rem;
+      color: var(--muted);
+      margin-bottom: 12px
+    }
+
+    .modal-detail-desc {
+      font-size: .88rem;
+      color: #ccc;
+      line-height: 1.6
+    }
+
+    /* ── GESTURE HUD ── */
+    .gesture-hud {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      background: rgba(0, 0, 0, .85);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 16px;
+      backdrop-filter: blur(16px);
+      padding: 14px 18px;
+      min-width: 220px;
+      transition: opacity .3s;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .hud-title {
+      font-size: .7rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+    }
+
+    .hud-dot.live {
+      background: var(--green);
+      animation: hud-pulse 1.5s infinite;
+    }
+
+    @keyframes hud-pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(70, 211, 105, .5)
+      }
+
+      50% {
+        box-shadow: 0 0 0 6px rgba(70, 211, 105, 0)
+      }
+    }
+
+    .hud-gesture {
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .hud-action {
+      font-size: .78rem;
+      color: var(--muted)
+    }
+
+    .hud-mini-ref {
+      margin-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      padding-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .hud-ref-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .68rem;
+      color: var(--muted);
+    }
+
+    .hud-ref-icon {
+      font-size: .9rem
+    }
+
+    .hud-engine-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: .78rem;
+    }
+
+    .hud-status-badge {
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: .7rem;
+      font-weight: 600;
+    }
+
+    .hud-status-badge.stopped {
+      background: rgba(229, 9, 20, .15);
+      color: var(--red);
+      border: 1px solid rgba(229, 9, 20, .3);
+    }
+
+    .hud-status-badge.running {
+      background: rgba(70, 211, 105, .15);
+      color: var(--green);
+      border: 1px solid rgba(70, 211, 105, .3);
+    }
+
+    .hud-toggle {
+      background: var(--red);
+      border: none;
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+      transition: background .2s;
+      letter-spacing: .04em;
+    }
+
+    .hud-toggle:hover {
+      background: var(--red2)
+    }
+
+    .hud-toggle.stop {
+      background: rgba(229, 9, 20, .3);
+      border: 1px solid rgba(229, 9, 20, .5)
+    }
+
+    .hud-toggle.stop:hover {
+      background: rgba(229, 9, 20, .5)
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(20, 20, 20, .95);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: .85rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s, transform .3s;
+      z-index: 500;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0)
+    }
+
+    /* ── SCROLL FADE ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .5s, transform .5s
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: none
+    }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:600px) {
+      .hero-content {
+        max-width: 100%
+      }
+
+      .hero-title {
+        font-size: 2rem
+      }
+
+      .gesture-hud {
+        bottom: 12px;
+        right: 12px;
+        min-width: 180px
+      }
+
+      .hud-mini-ref {
+        display: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav id="navbar">
+    <div class="nav-logo">GestureFlix</div>
+    <div class="nav-links">
+      <span class="active">Home</span>
+      <span>TV Shows</span>
+      <span>Movies</span>
+      <span>New &amp; Popular</span>
+      <span>My List</span>
+    </div>
+    <div class="nav-right">
+      <span style="font-size:.85rem;color:var(--muted);cursor:pointer">🔍</span>
+      <div class="nav-avatar">🎬</div>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero" id="hero">
+    <div class="hero-bg-glow"></div>
+    <div class="particles" id="particles"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🖐️ Gesture Controlled</div>
+      <h1 class="hero-title" id="heroTitle">Interstellar</h1>
+      <div class="hero-meta">
+        <span class="match">97% Match</span>
+        <span class="dot"></span>
+        <span>2014</span>
+        <span class="dot"></span>
+        <span>2h 49m</span>
+        <span class="dot"></span>
+        <span>PG-13</span>
+      </div>
+      <p class="hero-desc" id="heroDesc">
+        A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.
+        Cooper, a former NASA pilot, must leave his family behind to lead a daring mission beyond our galaxy.
+      </p>
+      <div class="hero-btns">
+        <button class="btn-play" id="heroPlayBtn" onclick="openModal(0)">
+          <span>▶</span> Play
+        </button>
+        <button class="btn-info" onclick="openModal(0)">
+          <span>ℹ</span> More Info
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTENT ROWS ── -->
+  <div class="rows-section">
+
+    <div class="row fade-in">
+      <div class="row-title">🔥 Trending Now <span class="explore">Explore All →</span></div>
+      <div class="cards-track-wrap" id="row0-wrap">
+        <button class="arrow-btn left" onclick="slideRow('row0',-1)">‹</button>
+        <div class="cards-track" id="row0"></div>
+        <button class="arrow-btn right" onclick="slideRow('row0',1)">›</button>
+      </div>
+    </div>
+
+    <div class="row fade-in">
+      <div class="row-title">🎬 Top Picks For You <span class="explore">Explore All →</span></div>
+      <div class="cards-track-wrap" id="row1-wrap">
+        <button class="arrow-btn left" onclick="slideRow('row1',-1)">‹</button>
+        <div class="cards-track" id="row1"></div>
+        <button class="arrow-btn right" onclick="slideRow('row1',1)">›</button>
+      </div>
+    </div>
+
+    <div class="row fade-in">
+      <div class="row-title">🚀 Sci-Fi &amp; Fantasy <span class="explore">Explore All →</span></div>
+      <div class="cards-track-wrap" id="row2-wrap">
+        <button class="arrow-btn left" onclick="slideRow('row2',-1)">‹</button>
+        <div class="cards-track" id="row2"></div>
+        <button class="arrow-btn right" onclick="slideRow('row2',1)">›</button>
+      </div>
+    </div>
+
+    <div class="row fade-in">
+      <div class="row-title">🎭 Award-Winning Films <span class="explore">Explore All →</span></div>
+      <div class="cards-track-wrap" id="row3-wrap">
+        <button class="arrow-btn left" onclick="slideRow('row3',-1)">‹</button>
+        <div class="cards-track" id="row3"></div>
+        <button class="arrow-btn right" onclick="slideRow('row3',1)">›</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── VIDEO MODAL ── -->
+  <div class="modal-overlay" id="modal" onclick="handleModalClick(event)">
+    <div class="modal-box" id="modalBox">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-video-area" id="modalVideoArea">
+        <div class="modal-video-bg" id="modalVideoBg"
+          style="width:100%;height:100%;position:absolute;display:flex;align-items:center;justify-content:center;font-size:5rem">
+        </div>
+        <div class="modal-play-states" id="modalPlayState" onclick="toggleModalPlay()">▶</div>
+        <div class="modal-controls">
+          <div class="progress-bar-wrap" onclick="seekProgress(event)">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <div class="modal-ctrl-row">
+            <button class="ctrl-btn" id="modalPlayBtn" onclick="toggleModalPlay()">▶</button>
+            <button class="ctrl-btn" onclick="prevModal()">⏮</button>
+            <button class="ctrl-btn" onclick="nextModal()">⏭</button>
+            <button class="ctrl-btn" onclick="toggleMute()">🔊</button>
+            <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="80"
+              oninput="setVolume(this.value)" />
+            <span class="time-display" id="timeDisplay">0:30 / 2:49:00</span>
+            <button class="ctrl-btn" style="margin-left:auto" onclick="closeModal()">⛶</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-detail">
+        <div class="modal-detail-title" id="modalTitle">Interstellar</div>
+        <div class="modal-detail-meta" id="modalMeta">
+          <span style="color:var(--green)">97% Match</span>
+          <span>2014</span><span>2h 49m</span><span>PG-13</span>
+        </div>
+        <div class="modal-detail-desc" id="modalDesc">
+          A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── GESTURE HUD ── -->
+  <div class="gesture-hud" id="gestureHud">
+    <div class="hud-header">
+      <span class="hud-title">🖐️ Gesture Engine</span>
+      <span class="hud-dot" id="hudDot"></span>
+    </div>
+    <div class="hud-engine-status">
+      <span id="hudStatusBadge" class="hud-status-badge stopped">● Stopped</span>
+      <span style="font-size:.72rem;color:var(--muted)" id="hudStatusLabel">Engine inactive</span>
+    </div>
+    <div class="hud-gesture" id="hudGesture">
+      <span id="hudIcon">✋</span>
+      <span id="hudGestureName" style="font-size:.9rem;font-weight:600">—</span>
+    </div>
+    <div class="hud-action" id="hudAction">Start engine to control with gestures</div>
+    <button class="hud-toggle" id="hudToggleBtn" onclick="toggleEngine()">▶ Start Gesture Engine</button>
+    <div class="hud-mini-ref">
+      <div class="hud-ref-item"><span class="hud-ref-icon">☝️</span> Move cursor</div>
+      <div class="hud-ref-item"><span class="hud-ref-icon">🤏</span> Left click</div>
+      <div class="hud-ref-item"><span class="hud-ref-icon">✌️</span> Play/Pause</div>
+      <div class="hud-ref-item"><span class="hud-ref-icon">✋</span> Scroll</div>
+      <div class="hud-ref-item"><span class="hud-ref-icon">✊</span> Go back</div>
+      <div class="hud-ref-item"><span class="hud-ref-icon">👍</span> Vol up</div>
+    </div>
+  </div>
+
+  <!-- ── TOAST ── -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ─── DATA ────────────────────────────────────────────────────────────────────
+    const MOVIES = [
+      { title: "Interstellar", emoji: "🌌", grad: "linear-gradient(135deg,#0d1b2a,#1b4332)", year: 2014, rating: "PG-13", dur: "2h 49m", match: 97, desc: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival." },
+      { title: "The Dark Knight", emoji: "🦇", grad: "linear-gradient(135deg,#1a1a2e,#16213e)", year: 2008, rating: "PG-13", dur: "2h 32m", match: 99, desc: "When the menace known as the Joker wreaks havoc and chaos on the people of Gotham." },
+      { title: "Inception", emoji: "🌀", grad: "linear-gradient(135deg,#2d1b69,#11998e)", year: 2010, rating: "PG-13", dur: "2h 28m", match: 96, desc: "A thief who steals corporate secrets through the use of dream-sharing technology." },
+      { title: "Avatar", emoji: "🌿", grad: "linear-gradient(135deg,#134e5e,#71b280)", year: 2009, rating: "PG-13", dur: "2h 42m", match: 93, desc: "A paraplegic marine dispatched to the moon Pandora on a unique mission." },
+      { title: "Oppenheimer", emoji: "⚛️", grad: "linear-gradient(135deg,#3a0000,#7b2d00)", year: 2023, rating: "R", dur: "3h 0m", match: 98, desc: "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb." },
+      { title: "Dune", emoji: "🏜️", grad: "linear-gradient(135deg,#7b5c1c,#3b1c0d)", year: 2021, rating: "PG-13", dur: "2h 35m", match: 94, desc: "Paul Atreides leads nomadic tribes in a revolt against the galactic emperor." },
+      { title: "The Matrix", emoji: "💊", grad: "linear-gradient(135deg,#0d2414,#003300)", year: 1999, rating: "R", dur: "2h 16m", match: 97, desc: "A hacker discovers the truth about his reality and his role in the war against its controllers." },
+      { title: "Blade Runner 2049", emoji: "🌆", grad: "linear-gradient(135deg,#1a0533,#0d324d)", year: 2017, rating: "R", dur: "2h 44m", match: 92, desc: "A new blade runner unearths a long-buried secret that has the potential to plunge society into chaos." },
+      { title: "Parasite", emoji: "🪜", grad: "linear-gradient(135deg,#2c2c2c,#444400)", year: 2019, rating: "R", dur: "2h 12m", match: 99, desc: "Greed and class discrimination threaten the newly formed symbiotic relationship between two families." },
+      { title: "Gravity", emoji: "🛸", grad: "linear-gradient(135deg,#000510,#0a2342)", year: 2013, rating: "PG-13", dur: "1h 31m", match: 90, desc: "Two astronauts work together to survive after an accident leaves them adrift in space." },
+      { title: "Arrival", emoji: "🛸", grad: "linear-gradient(135deg,#1c2833,#154360)", year: 2016, rating: "PG-13", dur: "1h 56m", match: 94, desc: "A linguist works with the military to communicate with alien lifeforms after twelve mysterious spacecraft appear." },
+      { title: "Pulp Fiction", emoji: "🎰", grad: "linear-gradient(135deg,#2d0000,#4a0000)", year: 1994, rating: "R", dur: "2h 34m", match: 98, desc: "The lives of two mob hitmen, a boxer, and others intertwine in four tales of violence and redemption." },
+    ];
+
+    const ROW_CONFIGS = [
+      { id: "row0", indices: [0, 1, 2, 3, 4, 5, 6] },
+      { id: "row1", indices: [7, 8, 9, 10, 11, 0, 1] },
+      { id: "row2", indices: [2, 3, 4, 5, 6, 7, 8] },
+      { id: "row3", indices: [9, 10, 11, 0, 1, 2, 3] },
+    ];
+
+    // ─── BUILD CARDS ─────────────────────────────────────────────────────────────
+    ROW_CONFIGS.forEach(rc => {
+      const track = document.getElementById(rc.id);
+      rc.indices.forEach(mi => {
+        const m = MOVIES[mi];
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.onclick = () => openModal(mi);
+        card.innerHTML = `
+      <div class="card-thumb" style="background:${m.grad}">
+        <span>${m.emoji}</span>
+        <div class="play-icon">▶</div>
+      </div>
+      <div class="card-info">
+        <div class="card-title-text">${m.title}</div>
+        <div class="card-meta-row">
+          <span class="card-match">${m.match}%</span>
+          <span class="card-year">${m.year}</span>
+          <span class="card-rating">${m.rating}</span>
+        </div>
+        <div class="card-actions">
+          <button class="ca-btn ca-play" onclick="event.stopPropagation();openModal(${mi})">▶</button>
+          <button class="ca-btn ca-add" title="Add to list">＋</button>
+          <button class="ca-btn ca-like" title="Like">👍</button>
+        </div>
+      </div>`;
+        track.appendChild(card);
+      });
+    });
+
+    // ─── ROW SLIDING ─────────────────────────────────────────────────────────────
+    const rowOffsets = { row0: 0, row1: 0, row2: 0, row3: 0 };
+    function slideRow(rowId, dir) {
+      const track = document.getElementById(rowId);
+      const cardW = track.firstChild.offsetWidth + 6;
+      const visible = Math.floor(track.parentElement.offsetWidth / cardW);
+      const total = track.children.length;
+      const max = -(total - visible) * cardW;
+      rowOffsets[rowId] = Math.max(max, Math.min(0, rowOffsets[rowId] - dir * cardW * 4));
+      track.style.transform = `translateX(${rowOffsets[rowId]}px)`;
+    }
+
+    // ─── MODAL ───────────────────────────────────────────────────────────────────
+    let modalPlaying = false;
+    let progressInterval = null;
+    let currentModalIdx = 0;
+
+    function openModal(idx) {
+      currentModalIdx = idx;
+      const m = MOVIES[idx];
+      document.getElementById('modalTitle').textContent = m.title;
+      document.getElementById('modalDesc').textContent = m.desc;
+      document.getElementById('modalMeta').innerHTML = `
+    <span style="color:var(--green)">${m.match}% Match</span>
+    <span>${m.year}</span><span>${m.dur}</span><span>${m.rating}</span>`;
+      document.getElementById('modalVideoBg').textContent = m.emoji;
+      document.getElementById('modalVideoBg').style.background = m.grad;
+      document.getElementById('progressFill').style.width = '0%';
+      setPlaying(false);
+      document.getElementById('modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      document.body.style.overflow = '';
+      setPlaying(false);
+    }
+    function handleModalClick(e) {
+      if (e.target === document.getElementById('modal')) closeModal();
+    }
+    function setPlaying(p) {
+      modalPlaying = p;
+      const icon = p ? '⏸' : '▶';
+      document.getElementById('modalPlayState').textContent = p ? '' : '▶';
+      document.getElementById('modalPlayBtn').textContent = icon;
+      clearInterval(progressInterval);
+      if (p) {
+        let pct = parseFloat(document.getElementById('progressFill').style.width) || 0;
+        progressInterval = setInterval(() => {
+          pct = Math.min(100, pct + 0.05);
+          document.getElementById('progressFill').style.width = pct + '%';
+          const totalSec = 10140;
+          const elapsed = Math.round(pct / 100 * totalSec);
+          const m = Math.floor(elapsed / 60).toString().padStart(1, '0');
+          const s = (elapsed % 60).toString().padStart(2, '0');
+          document.getElementById('timeDisplay').textContent = `${m}:${s} / 2:49:00`;
+        }, 100);
+      }
+    }
+    function toggleModalPlay() {
+      setPlaying(!modalPlaying);
+      showToast(modalPlaying ? '▶ Playing' : '⏸ Paused');
+    }
+    function prevModal() { openModal((currentModalIdx - 1 + MOVIES.length) % MOVIES.length); }
+    function nextModal() { openModal((currentModalIdx + 1) % MOVIES.length); }
+    function seekProgress(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(100, 100 * (e.clientX - rect.left) / rect.width));
+      document.getElementById('progressFill').style.width = pct + '%';
+    }
+    let muted = false;
+    function toggleMute() {
+      muted = !muted;
+      document.querySelector('.ctrl-btn').textContent = muted ? '🔇' : '🔊';
+    }
+    function setVolume(val) {
+      document.getElementById('timeDisplay'); // just hook
+    }
+
+    // ─── FLOATING PARTICLES ───────────────────────────────────────────────────────
+    (function spawnParticles() {
+      const c = document.getElementById('particles');
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const s = 2 + Math.random() * 4;
+        p.style.cssText = `
+      width:${s}px;height:${s}px;
+      left:${Math.random() * 100}%;
+      top:${60 + Math.random() * 40}%;
+      background:${Math.random() > .5 ? 'rgba(229,9,20,.6)' : 'rgba(100,100,255,.5)'};
+      animation-duration:${8 + Math.random() * 12}s;
+      animation-delay:${-Math.random() * 15}s;
+    `;
+        c.appendChild(p);
+      }
+    })();
+
+    // ─── NAVBAR SCROLL ────────────────────────────────────────────────────────────
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('solid', window.scrollY > 60);
+    });
+
+    // ─── FADE-IN ON SCROLL ────────────────────────────────────────────────────────
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    }), { threshold: .15 });
+    document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+
+    // ─── TOAST ────────────────────────────────────────────────────────────────────
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // ─── GESTURE HUD & ENGINE ─────────────────────────────────────────────────────
+    const GESTURE_MAP = {
+      mouse_move: { icon: '☝️', label: 'Moving Cursor', action: 'Cursor follows fingertip' },
+      left_click: { icon: '🤏', label: 'Left Click', action: 'Selecting / Clicking' },
+      right_click: { icon: '✌️', label: 'Right Click', action: 'Context menu / Info' },
+      vol_up: { icon: '👍', label: 'Volume Up', action: 'Increasing volume ↑' },
+      vol_down: { icon: '👎', label: 'Volume Down', action: 'Decreasing volume ↓' },
+      idle: { icon: '✋', label: 'Idle', action: 'No action — relax your hand' },
+      no_hands: { icon: '👁', label: 'No Hand Detected', action: 'Show your hand to the camera' },
+    };
+
+    let engineRunning = false;
+    let pollInterval = null;
+    let currentGesture = 'idle';
+
+    function toggleEngine() {
+      if (!engineRunning) startEngine(); else stopEngine();
+    }
+
+    async function startEngine() {
+      try {
+        const r = await fetch('/gesture/start');
+        const d = await r.json();
+        if (d.running) { engineRunning = true; updateHUD(); startPolling(); showToast('🖐️ Gesture engine started!'); }
+      } catch (e) { showToast('⚠️ Could not reach backend'); }
+    }
+
+    async function stopEngine() {
+      try {
+        await fetch('/gesture/stop');
+        engineRunning = false; updateHUD(); stopPolling(); showToast('✋ Gesture engine stopped.');
+      } catch (e) { }
+    }
+
+    function startPolling() {
+      pollInterval = setInterval(async () => {
+        try {
+          const r = await fetch('/gesture/status');
+          const d = await r.json();
+          if (!d.running && engineRunning) { engineRunning = false; updateHUD(); stopPolling(); }
+        } catch (e) { }
+        // Poll current gesture
+        try {
+          const r = await fetch('/gesture/current');
+          const d = await r.json();
+          if (d.gesture) handleGestureEvent(d.gesture);
+        } catch (e) { }
+      }, 500);
+    }
+
+    function stopPolling() { clearInterval(pollInterval); pollInterval = null; }
+
+    function handleGestureEvent(g) {
+      if (g === currentGesture) return;
+      currentGesture = g;
+      const info = GESTURE_MAP[g] || GESTURE_MAP.idle;
+      document.getElementById('hudIcon').textContent = info.icon;
+      document.getElementById('hudGestureName').textContent = info.label;
+      document.getElementById('hudAction').textContent = info.action;
+
+      // Netflix-specific reactions
+      if (g === 'right_click') {
+        // Peace sign = toggle play/pause in modal if open
+        if (document.getElementById('modal').classList.contains('open')) toggleModalPlay();
+        showToast('✌️ Play / Pause toggled');
+      }
+      if (g === 'vol_up') showToast('👍 Volume Up ↑');
+      if (g === 'vol_down') showToast('👎 Volume Down ↓');
+    }
+
+    function updateHUD() {
+      const badge = document.getElementById('hudStatusBadge');
+      const label = document.getElementById('hudStatusLabel');
+      const btn = document.getElementById('hudToggleBtn');
+      const dot = document.getElementById('hudDot');
+      if (engineRunning) {
+        badge.className = 'hud-status-badge running'; badge.textContent = '● Live';
+        label.textContent = 'Engine active';
+        btn.className = 'hud-toggle stop'; btn.textContent = '■ Stop Engine';
+        dot.classList.add('live');
+      } else {
+        badge.className = 'hud-status-badge stopped'; badge.textContent = '● Stopped';
+        label.textContent = 'Engine inactive';
+        btn.className = 'hud-toggle'; btn.textContent = '▶ Start Gesture Engine';
+        dot.classList.remove('live');
+        document.getElementById('hudIcon').textContent = '✋';
+        document.getElementById('hudGestureName').textContent = '—';
+        document.getElementById('hudAction').textContent = 'Start engine to control with gestures';
+      }
+    }
+
+    // Init status check
+    (async () => {
+      try {
+        const r = await fetch('/gesture/status');
+        const d = await r.json();
+        if (d.running) { engineRunning = true; updateHUD(); startPolling(); }
+      } catch (e) { }
+    })();
+
+    // ─── KEYBOARD SHORTCUTS ───────────────────────────────────────────────────────
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' && document.getElementById('modal').classList.contains('open')) {
+        e.preventDefault(); toggleModalPlay();
+      }
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowRight' && document.getElementById('modal').classList.contains('open')) nextModal();
+      if (e.key === 'ArrowLeft' && document.getElementById('modal').classList.contains('open')) prevModal();
+    });
+  </script>
+</body>
+
+</html>
